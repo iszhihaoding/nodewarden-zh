@@ -70,6 +70,17 @@ jobs:
         shell: bash
         run: npm audit --audit-level=high
 
+      - name: Verify locked dependency installation
+        run: npm ci --include=optional
+
+      - name: Verify build and focused regression tests
+        run: |
+          npm run build
+          npm run build:demo
+          npm run test:config-compatibility
+          npm run test:vault-compatibility
+          npm run test:notifications-security
+
   semgrep:
     name: Semgrep CE Scan
     runs-on: ubuntu-latest
