@@ -48,8 +48,8 @@ jobs:
       upload-sarif: true
       fail-on-vuln: true
 
-  pnpm-audit:
-    name: pnpm audit
+  npm-audit:
+    name: npm audit
     runs-on: ubuntu-latest
 
     permissions:
@@ -66,17 +66,20 @@ jobs:
         with:
           node-version: "22.23.4"
 
-      - name: Run pnpm audit
+      - name: Run npm audit
         shell: bash
-        run: |
-          if [ ! -f pnpm-lock.yaml ]; then
-            echo "pnpm-lock.yaml not found, skip pnpm audit."
-            exit 0
-          fi
+        run: npm audit --audit-level=high
 
-          corepack enable
-          corepack prepare pnpm@10 --activate
-          pnpm audit --audit-level=high
+      - name: Verify locked dependency installation
+        run: npm ci --include=optional
+
+      - name: Verify build and focused regression tests
+        run: |
+          npm run build
+          npm run build:demo
+          npm run test:config-compatibility
+          npm run test:vault-compatibility
+          npm run test:notifications-security
 
   semgrep:
     name: Semgrep CE Scan
